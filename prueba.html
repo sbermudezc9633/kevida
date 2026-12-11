@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidencia SOI 2.0 — Copiar Planillas</title>
+<style>
+:root { color-scheme: light; }
+body { font-family: Arial, Helvetica, sans-serif; line-height: 1.6; color: #202124; max-width: 1100px; margin: 36px auto; padding: 0 22px; }
+h1, h2, h3, h4 { color: #17365d; line-height: 1.25; }
+h1 { border-bottom: 3px solid #8cc63e; padding-bottom: 12px; }
+h2 { margin-top: 38px; border-bottom: 1px solid #d9e2f3; padding-bottom: 7px; }
+table { width: 100%; border-collapse: collapse; margin: 18px 0 24px; font-size: 14px; }
+th, td { border: 1px solid #d5d9df; padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: #edf2f8; color: #17365d; }
+tr:nth-child(even) td { background: #f8fafc; }
+pre { background: #f4f6f8; border: 1px solid #e1e5ea; border-radius: 6px; padding: 14px; overflow-x: auto; }
+code { font-family: Consolas, Monaco, monospace; }
+p, li { max-width: 100%; }
+@media print { body { max-width: none; margin: 12mm; } a { color: inherit; } }
+</style>
+</head>
+<body>
+<pre>````
+# Evidencia SOI 2.0 — Contratos y alcance de &quot;Copiar Planillas&quot; por archivo
+
+## 1. Endpoint REST — Copiar planilla (Agente WhatsApp / SOI 2.0)
+
+```java
+@POST
+@Path(&quot;/{numeroPlanilla}/copy&quot;)
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+public Response copiarPlanilla(@PathParam(&quot;numeroPlanilla&quot;) String numeroPlanilla,
+        CopyFormRequestDTO request, @Context HttpServletRequest httpRequest)
+```
+
+**Ubicación:** `agente.whatsapp.ws/src/main/java/com/ach/ws/ConsultaPlanillasWebController.java`
+**Path base del recurso:** `/v1/pila-form` → URL completa: `POST /v1/pila-form/{numeroPlanilla}/copy`
+
+### 1.1 Request
+
+| Campo | Tipo | Ubicación | Descripción |
+|---|---|---|---|
+| `numeroPlanilla` | String | Path param | Número de la planilla base a copiar. **Debe ser numérico** (`\d+`), si no → `400` |
+| `validityPeriod` | String | Body JSON | Período destino de la copia. **Formato obligatorio `MM-yyyy`** (ej. `&quot;03-2026&quot;`). Si falta → `400`; si el formato es inválido → `400` |
+
+**Ejemplo de body:**
+
+```json
+{
+  &quot;validityPeriod&quot;: &quot;03-2026&quot;
+}
+```
+
+**Ejemplo de llamada:**
+
+```http
+POST /v1/pila-form/123456789/copy
+Content-Type: application/json
+Authorization: Bearer &lt;jwt&gt;
+
+{ &quot;validityPeriod&quot;: &quot;03-2026&quot; }
+```
+
+### 1.2 Response exitosa (200 OK)
+
+```json
+{
+  &quot;formId&quot;: &quot;&lt;numeroPlanillaElectronicaGenerada&gt;&quot;,
+  &quot;validityPeriod&quot;: &quot;03-2026&quot;,
+  &quot;message&quot;: &quot;planilla creada exitosamente&quot;
+}
+```
+
+- `formId` → número de planilla electrónica/asistida de la **nueva planilla copiada** (`CopyFormResponseDTO.formId`).
+- `validityPeriod` → eco del período solicitado.
+- `message` → `&quot;planilla creada exitosamente&quot;` (`CodigoErrorPlanillaConstants.MENSAJE_PLANILLA_CREADA`).
+
+### 1.3 Respuestas de error
+
+| HTTP | errorCode | Mensaje | Causa |
+|---|---|---|---|
+| 400 | `11` | `Numero de planilla obligatorio` | `numeroPlanilla` vacío |
+| 400 | `11` | `Numero de planilla debe ser numerico` | Path param con letras/formato inesperado |
+| 400 | `11` | `Periodo de vigencia obligatorio` | `validityPeriod` nulo/vacío |
+| 400 | `11` | `Formato de periodo invalido. Use MM-yyyy` | `validityPeriod` no parsea como `MM-yyyy` |
+| 400 | `11` | `Periodo de vigencia invalido` | `PeriodoType` rechaza el período |
+| 404 | `12` | `No se pudo encontrar la planilla base a copiar` | Planilla no existe (`consultarPlanillaAportanteDTOPorNumeroDePlanilla` falla) |
+| 403 | `13` | `No se pudo encontrar la planilla base a copiar` | El `id_contributor` del JWT no coincide con el aportante de la planilla |
+| 409 | `13` | `La planilla base no cumple con las reglas definidas para el proceso de copia` | Estado de planilla base no elegible (ver §3) |
+| 409 | `13` | `La planilla base requiere un ajuste antes de habilitarse para copia` | Existen eventos que requieren revalidación |
+| 409 | `13` | `Ya existe una o más planillas tipo X para el periodo de liquidación M-AAAA, misma forma de presentación y sucursal que está intentando generar.` | Ya existe planilla del mismo tipo/período/forma/sucursal |
+| 409 | `13` | `Alguna de las administradoras de la planilla base no esta vigente` | `validarVigenciaAdminCopiaPnllas` falla |
+| 500 | `19` | `No se pudo validar la fecha habil de pago` | `validarFechaPago()` falla |
+| 500 | `19` | `No se pudieron validar los periodos de la planilla a copiar` | `validarPeriodosPlanillaCopia` falla |
+| 500 | `19` | `No fue posible generar la copia de la planilla` | `copiarPlanillaAPartirDeBaseRN` retorna vacío |
+| 500 | `19` | `Ocurrio un inconveniente al momento de guardar la planilla` | `guardarPlanillaAportante`/`guardarPlanillaAsistidaAportante` falla |
+| 500 | `19` | `No se pudo obtener la informacion de la planilla copiada` | `informacionPlanillaDTO` nulo tras guardar |
+
+Códigos de error definidos en `agente.whatsapp.ws/src/main/java/com/ach/transfer/CodigoErrorPlanillaConstants.java`.
+
+### 1.4 Flujo interno del endpoint
+
+1. **Validación de parámetros**: `numeroPlanilla` no vacío y numérico; `validityPeriod` presente.
+2. **Parseo del período**: `SimpleDateFormat(&quot;MM-yyyy&quot;)` → `Calendar` → `PeriodoType` (período destino único, desde=hasta).
+3. **Consulta de planilla base**: `PlanillaConsultaDG.consultarPlanillaAportanteDTOPorNumeroDePlanilla(filtro)` → `PlanillaAportanteDTO`.
+4. **Seguridad JWT**: claims `id_contributor` e `id_seg_user` del request; se valida que el aportante de la planilla coincida con `id_contributor` (si no → 403).
+5. **Validación de estado de la planilla base**: solo se permite si está en `PAGADA`, `GUARDADA` o `PENDIENTE_PAGO_OTROS_CANALES` (si no → 409).
+6. **Validación de revalidación**: si la planilla no está `PAGADA`, se consulta `existenEventosQueRequieranReValidacion` (componente `LIQUIDACION_ACTIVOS`) entre `fechaModificacion/fechaCreacion` y la fecha de pago habil; si requiere ajuste → 409.
+7. **Asignación del nuevo período**: se sobreescriben `periodoLiquidacionNoSaludDesde/Hasta` y `periodoLiquidacionSaludDesde/Hasta` con el `PeriodoType` destino.
+8. **Validación de períodos duplicados**: `LiquidacionPlanillaDG.validarPeriodosPlanillaCopia` → si hay períodos omitidos → 409 con mensaje de planilla existente.
+9. **Generación de la copia (RN)**: `LiquidacionPlanillaDG.copiarPlanillaAPartirDeBaseRN` → `Collection&lt;CopiarPlanillasDTO&gt;` (una entrada por período; en este caso un solo período).
+10. **Preparación del DTO de copia** (`planillaAportanteCopiaDTO`):
+    - `estadoPlanilla = GUARDADA`
+    - `formaElaboracionPlanilla = FormaElaboracionType.COPIADA_POR_AGENTE_WHATSAPP` (id `16`)
+    - `copiaPlanilla = true`
+    - `numeroPlanillaActual`, `numeroPlanillaElectronica`, `numeroPlanillaAsistida`, `idSoiPlanilla`, `idSoiPlanillaAsociada` → `null` (se genera nueva numeración)
+    - `periodoLiquidacionNoSalud` / `periodoLiquidacionSalud` = nuevo período
+    - `fechaCreacionPlanillaBase` = fecha de creación de la planilla base
+    - Si `restriccionCtaBc` y estado `PENDIENTE_PAGO_OTROS_CANALES` → estado pasa a `GUARDADA`; `restriccionCtaBc` se limpia a `false`
+11. **Validación de administradoras**: `LiquidacionCotizanteDG.validarVigenciaAdminCopiaPnllas` por cada `CopiarPlanillasDTO`; si falla → 409.
+12. **Guardado**: según `modalidadPlanilla`:
+    - `ModalidadPlanillaType.ELECTRONICA` → `PlanillaRegistroDG.guardarPlanillaAportante(...)`
+    - otra modalidad → `PlanillaRegistroDG.guardarPlanillaAsistidaAportante(...)`
+    - Solo se procesa el **primer** `CopiarPlanillasDTO` (`break` después del primero).
+13. **Trazabilidad**: `registrarEventoTrazabilidad` registra evento `PE_COPIAR_PLANILLA` con observación `&quot;Se ha copiado la planilla No. {base} a la planilla: {nueva}&quot;`, IP del request, usuario y aplicación `AGENTE_WHATSAPP`.
+14. **Respuesta**: `CopyFormResponseDTO` con `formId` = número de planilla generada.
+
+---
+
+## 2. Copiado por archivo — flujo web &quot;Copiar a nueva planilla&quot;
+
+### 2.1 Punto de entrada
+
+`consultarPlanillasNoPagadas.do?buscar2=buscar2` ejecuta `ConsultarPlanillasNoPagadasAction` (`liq.web`), que lista las planillas no pagadas del aportante. En el JSP `consultarPlanillasNoPagadas.jsp`, la columna **&quot;Copiar a nueva planilla&quot;** muestra un ícono (`copiaPlanilla.png`) que invoca:
+
+```javascript
+iniciarCopia(&#x27;formulario2&#x27;, ctx, &#x27;/inicioCopiaPlanillas.do&#x27;, &#x27;${pageTableDTO.idSoiPlanilla}&#x27;)
+```
+
+El ícono solo se renderiza si la planilla cumple las condiciones de copiado (`aplicaCopiaPlanilla` / `permiteCopiadoPlanillas`, ver §3).
+
+### 2.2 Cadena de acciones Struts
+
+```
+consultarPlanillasNoPagadas.do?buscar2=buscar2
+        │  (listado de planillas no pagadas)
+        ▼
+inicioCopiaPlanillas.do          → InicioCopiaPlanillasAction
+        │  (valida datos del aportante, cargues MINPS, cotizante 18)
+        ▼
+validarCopiaPlanillas.do         → ValidarCopiaPlanillasAction
+        │  (valida revalidación, EP707, arma CopiarPlanillasPaso1Form)
+        ▼
+copiarPlanillasPaso1.do          → CopiarPlanillasPaso1Action   (Paso 1 de 3)
+        │  (selección de período destino &quot;otros subsistemas&quot; y &quot;salud&quot;)
+        ▼
+copiarPlanillasPaso2.do          → CopiarPlanillasPaso2Action   (Paso 2 de 3)
+        │  (selección de períodos a copiar, guardado de cada planilla)
+        ▼
+copiarPlanillasPaso3.do          → CopiarPlanillasPaso3Action   (Paso 3 de 3)
+        │  (resumen de planillas generadas → vuelve a consultarPlanillasNoPagadas)
+        ▼
+consultarPlanillasNoPagadas.do?copiaPlanilla=copiaPlanilla
+```
+
+### 2.3 Detalle por paso
+
+#### Paso 0 — `InicioCopiaPlanillasAction`
+- Recibe `modoCopia` + `indice` (id de planilla) desde el listado.
+- Consulta la planilla por `idSoiPlanilla` o por `numeroPlanilla`.
+- **Validaciones previas:**
+  - `validarModificacionDatosApte`: si cambió tipo/clase/naturaleza del aportante respecto a la planilla → error `copiarPlanilla.noCopiarInformacionCambiadaPnllaBase`.
+  - `validacionesPorTipoAportanteYCarguesMINPS`: aportantes tipo 13 (PUB205ESNV), 11 (PUB205PMAG), 3 (REG_ESPC_EXCEP).
+  - `validarCotizante18EmpresaPublica`: si hay cotizante tipo 18, la naturaleza del aportante debe ser Pública.
+- Si todo OK → forward `aceptar` → `validarCopiaPlanillas.do`.
+
+#### Paso 1 — `ValidarCopiaPlanillasAction` + `CopiarPlanillasPaso1Action`
+- `ValidarCopiaPlanillasAction`:
+  - Verifica `existenEventosQueRequieranReValidacion` → si requiere ajuste, muestra mensaje y regresa al listado.
+  - Validación EP707 (cotizante tipo 32 en misiones diplomáticas con tipo identificación inválido → requiere ajuste).
+  - Arma `CopiarPlanillasPaso1Form` con datos de la planilla base (empleados, forma presentación, CCF, ARP, tipo planilla, reforma tributaria) y catálogos de meses/años (`GenerarPeriodoLiquidacion.obtenerAnniosCopiaPlanillas`).
+  - Si el tipo de planilla es `I`, `Y` o `K` → `planillasIndependiente = true` (períodos &quot;liquidación&quot; únicos en vez de rango otros/salud).
+- `CopiarPlanillasPaso1Action` (botón **Siguiente**):
+  - `validarCantidadDePeriodos`: si la planilla base tiene un solo período, valida que no exista ya planilla en ese período.
+  - `LiquidacionPlanillaDG.validarPeriodosPlanillaCopia` → períodos omitidos (ya existentes).
+  - `LiquidacionPlanillaDG.copiarPlanillaAPartirDeBaseRN` → genera `Collection&lt;CopiarPlanillasDTO&gt;` (posibles planillas por rango de períodos).
+  - Depura con `EP729PlanillaJ.depurarPlanillas`.
+  - Reglas adicionales: cotizante 75 (`EP883Cotizante75`), cotizante tipo 12 (SENA) con fecha de corte jul-2025.
+  - Si hay períodos omitidos → popup de advertencia (`mostrarPopup4`); si no → paso 2.
+
+#### Paso 2 — `CopiarPlanillasPaso2Action` (botón **Siguiente**)
+- El usuario selecciona qué planillas/períodos copiar (`seleccionado[]`).
+- Por cada selección:
+  - Clona `PlanillaAportanteDTO`, asigna período del `CopiarPlanillasDTO`.
+  - `formaElaboracionPlanilla = FormaElaboracionType.COPIADA_POR_PE` (id `13`).
+  - `copiaPlanilla = true`; limpia números de planilla e `idSoiPlanilla`.
+  - Si la base estaba `PENDIENTE_PAGO_OTROS_CANALES` → copia queda `GUARDADA` (y puede disparar `PagoPseDG.realizarPagoOtrosCanales` si aplica).
+  - `existePlanillaMismoPeriodo` → omite períodos ya existentes.
+  - **`planillaRegistroDG.guardarPlanillaAportante(...)`** → persiste la nueva planilla.
+  - `validarVigenciaAdminCopiaPnllas` + `isPlanillaRequiereRevalidacion` → si aplica, `registrarRevalidacionActivos`.
+  - Calcula fecha límite de pago (`RN010FechaDePagoOportuna` / `BeneficioMoraEP892`).
+  - Registra trazabilidad `PE_COPIAR_PLANILLA` con planilla base y números generados.
+- Pasa a `CopiarPlanillasPaso3Form` → paso 3.
+
+#### Paso 3 — `CopiarPlanillasPaso3Action`
+- Muestra tabla resumen: secuencia, número de planilla electrónica, empleados, períodos (otros/salud), tipo, valor, fecha límite.
+- Botones: **&quot;Ir a planillas no pagadas&quot;** → `consultarPlanillasNoPagadas.do?copiaPlanilla=copiaPlanilla`; **&quot;Salir&quot;** → `inicio.do`.
+
+---
+
+## 3. Reglas de negocio para habilitar &quot;Copiar&quot; (planilla base elegible)
+
+### 3.1 `NSOIRNPlanilla.permiteCopiadoPlanillas` (`pla.biz/reglas/NSOIRNPlanilla.java`)
+
+| Regla | Condición |
+|---|---|
+| **Tipo de planilla** | Solo `E` (empleados empresas), `I` (independientes), `K` (estudiantes), `S` (empleados de independientes), `Y` (independientes empresas), `J` (sentencia judicial) |
+| **Estado** | `GUARDADA`, `PENDIENTE_PAGO_OTROS_CANALES`, `PENDIENTE_CONFIRMACION_PAGO_LINEA`, `PENDIENTE_DE_PAGO_ELECTRONICO_OTROS_CANALES` (en el endpoint REST también se acepta `PAGADA`) |
+| **Forma de elaboración** | **NO** permite si la planilla base fue elaborada por `ARCHIVO` (1), `ELECTRONICA` (0), `DIVIDIDA_POR_PE` (12) o `COPIADA_POR_PE` (13) — es decir, **no se puede copiar una planilla que a su vez fue copiada por PE ni una planilla por archivo/electrónica** |
+| **Fecha de creación** | `GeneralValidador.validarFechaCreacionPlanillaCopia` |
+
+### 3.2 `LiquidacionPlanillaMngr.copiarPlanillaAPartirDeBaseRN`
+
+- Revalida tipo de planilla (mismo conjunto E/I/K/S/Y/J) y estado (GUARDADA, PENDIENTE_PAGO_OTROS_CANALES, PENDIENTE_CONFIRMACION_PAGO_LINEA, PENDIENTE_DE_PAGO_ELECTRONICO_OTROS_CANALES).
+- `GeneralValidador.validarFechaCreacionPlanillaCopia`.
+- Si no cumple → `ApplicationException(PLANILLA_BASE_NO_CUMPLE_COPIA_PLANILLAS)`.
+
+### 3.3 `validarPeriodosPlanillaCopia`
+
+- Itera mes a mes desde `periodoLiquidacionNoSaludDesde` hasta `Hasta`.
+- Para cada período consulta `validarPlanillaPeriodoAportante` → si ya existe planilla del mismo tipo/forma/sucursal en ese período, lo agrega a `periodosOmitidos`.
+- También valida `nsoiRNPlanillaBiz.validarPeriodoLiquidacionOtrosSubsistemas` (reforma pensional).
+
+### 3.4 Diferencias clave REST vs Web
+
+| Aspecto | REST `/copy` (Agente WhatsApp) | Web `copiarPlanillasPaso*` |
+|---|---|---|
+| **Forma elaboración de la copia** | `COPIADA_POR_AGENTE_WHATSAPP` (16) | `COPIADA_POR_PE` (13) |
+| **Período destino** | Uno solo (`validityPeriod` MM-yyyy) | Rango desde/hasta (otros subsistemas + salud) → puede generar N planillas |
+| **Selección de períodos** | No aplica (uno solo) | Paso 2 permite seleccionar cuáles copiar |
+| **Estados base aceptados** | PAGADA, GUARDADA, PENDIENTE_PAGO_OTROS_CANALES | GUARDADA, PENDIENTE_PAGO_OTROS_CANALES, PENDIENTE_CONFIRMACION_PAGO_LINEA, PENDIENTE_DE_PAGO_ELECTRONICO_OTROS_CANALES |
+| **Guardado** | Electrónica → `guardarPlanillaAportante`; otra modalidad → `guardarPlanillaAsistidaAportante` | Siempre `guardarPlanillaAportante` |
+| **Pago automático** | No | Si base `PENDIENTE_PAGO_OTROS_CANALES` y aplica → `PagoPseDG.realizarPagoOtrosCanales` |
+| **Trazabilidad** | `PE_COPIAR_PLANILLA` vía `TrazabilidadUsuarioPERegistroDG` | `UsuarioEventoLogType.PE_COPIAR_PLANILLA` vía `registrarEventoUsuarioListaPE` |
+
+---
+
+## 4. Resumen del alcance &quot;copiado por archivo&quot;
+
+- **&quot;Copiar a nueva planilla&quot;** desde `consultarPlanillasNoPagadas.do?buscar2=buscar2` es el flujo web de 3 pasos (`inicioCopiaPlanillas` → `validarCopiaPlanillas` → `copiarPlanillasPaso1/2/3`).
+- **&quot;Copiado por archivo y únicamente por archivo&quot;**: la planilla base debe haber sido generada por archivo plano (`forma_elaboracion = ARCHIVO`), y la copia resultante queda registrada con `forma_elaboracion = COPIADA_POR_PE` (web) o `COPIADA_POR_AGENTE_WHATSAPP` (REST). Una planilla copiada **no puede volver a copiarse** porque `permiteCopiadoPlanillas` excluye `COPIADA_POR_PE` y `ARCHIVO`/`ELECTRONICA`/`DIVIDIDA_POR_PE` como forma de elaboración base válida.
+- El REST `/copy` es el equivalente simplificado para el Agente WhatsApp: un solo período destino, validaciones de JWT y trazabilidad, sin selección múltiple de períodos ni pago automático.
+
+````</pre>
+</body>
+</html>
