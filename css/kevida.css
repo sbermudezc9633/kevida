@@ -1,0 +1,676 @@
+/* ==========================================================================
+   KÉVIDA — Rediseño premium (inspirado en SEED)
+   Se carga DESPUÉS de css/style.css para sobreescribir el tema base.
+   ========================================================================== */
+
+:root {
+    --kv-bg: #FAF8F3;
+    --kv-bg-soft: #F3F0E8;
+    --kv-ink: #1C2900;
+    --kv-ink-soft: #4A5535;
+    --kv-muted: #7A7F6E;
+    --kv-green: #90BC79;
+    --kv-green-deep: #5C7A3F;
+    --kv-green-dark: #3E5527;
+    --kv-line: #E7E2D5;
+    --kv-white: #FFFFFF;
+    --kv-radius: 28px;
+    --kv-radius-sm: 16px;
+    --kv-shadow-soft: 0 20px 60px rgba(28, 41, 0, .08);
+    --kv-shadow-card: 0 10px 40px rgba(28, 41, 0, .06);
+    --kv-font-display: "Fraunces", Georgia, serif;
+    --kv-font-body: "Inter", "Open Sans", sans-serif;
+}
+
+/* ---------- Base ---------- */
+body {
+    font-family: var(--kv-font-body);
+    color: var(--kv-ink-soft);
+    background-color: var(--kv-bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, .display-1, .display-2, .display-3, .display-4,
+.navbar-brand, .footer h1 {
+    font-family: var(--kv-font-display);
+    color: var(--kv-ink);
+    letter-spacing: -.01em;
+}
+
+::selection {
+    background: var(--kv-green);
+    color: var(--kv-ink);
+}
+
+/* Verde primario con mejor contraste sobre fondo claro */
+.text-primary {
+    color: var(--kv-green-dark) !important;
+}
+
+/* ---------- Botones ---------- */
+.btn {
+    font-family: var(--kv-font-body);
+    font-weight: 600;
+    letter-spacing: .02em;
+    border-radius: 999px;
+    padding: .8rem 1.9rem;
+    transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s, background-color .35s, color .35s;
+}
+
+.btn-primary {
+    background-color: var(--kv-green-deep);
+    border-color: var(--kv-green-deep);
+    color: #fff;
+}
+
+.btn-primary:hover, .btn-primary:focus {
+    background-color: var(--kv-green-dark);
+    border-color: var(--kv-green-dark);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(60, 85, 39, .28);
+}
+
+.btn-outline-primary {
+    color: var(--kv-green-dark);
+    border-color: var(--kv-green-deep);
+    background: transparent;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--kv-green-deep);
+    border-color: var(--kv-green-deep);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.btn-dark {
+    background-color: var(--kv-ink);
+    border-color: var(--kv-ink);
+    color: #fff;
+}
+
+.btn-dark:hover {
+    background-color: var(--kv-green-dark);
+    border-color: var(--kv-green-dark);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+/* ---------- Navbar ---------- */
+.sticky-top {
+    top: 0;
+    transition: box-shadow .4s, background-color .4s;
+}
+
+.sticky-top.scrolled {
+    background: var(--kv-white);
+    box-shadow: 0 10px 34px rgba(28, 41, 0, .1);
+}
+
+.navbar {
+    height: 88px;
+    padding: 0 !important;
+    background: rgba(250, 248, 243, .85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.navbar .navbar-brand h2 {
+    font-family: var(--kv-font-display);
+    font-weight: 600;
+    font-size: 1.7rem;
+    letter-spacing: .14em;
+    color: var(--kv-ink) !important;
+    margin: 0;
+}
+
+.navbar .navbar-nav .nav-link {
+    color: var(--kv-ink-soft);
+    font-weight: 500;
+    font-size: .95rem;
+    letter-spacing: .01em;
+    position: relative;
+    padding: .4rem 0 !important;
+    margin-right: 2rem;
+}
+
+.navbar .navbar-nav .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 0;
+    height: 2px;
+    background: var(--kv-green-deep);
+    transition: width .35s cubic-bezier(.22,1,.36,1);
+}
+
+.navbar .navbar-nav .nav-link:hover::after,
+.navbar .navbar-nav .nav-link.active::after {
+    width: 100%;
+}
+
+.navbar .navbar-nav .nav-link:hover,
+.navbar .navbar-nav .nav-link.active {
+    color: var(--kv-ink);
+}
+
+.navbar .dropdown-menu {
+    border: 1px solid var(--kv-line);
+    border-radius: var(--kv-radius-sm);
+    box-shadow: var(--kv-shadow-card);
+    padding: .6rem;
+    background: var(--kv-white);
+}
+
+.navbar .dropdown-item {
+    border-radius: 10px;
+    padding: .55rem 1rem;
+    color: var(--kv-ink-soft);
+    font-weight: 500;
+}
+
+.navbar .dropdown-item:hover {
+    background: var(--kv-bg-soft);
+    color: var(--kv-ink);
+}
+
+@media (max-width: 991.98px) {
+    .navbar .navbar-nav {
+        background: var(--kv-white);
+        padding: 1rem 1.25rem 1.5rem;
+        border-top: 1px solid var(--kv-line);
+    }
+    .navbar .navbar-nav .nav-link {
+        margin-right: 0;
+        padding: .7rem 0 !important;
+        border-bottom: 1px solid var(--kv-line);
+    }
+    .navbar .navbar-nav .nav-link::after { display: none; }
+}
+
+/* ---------- Hero ---------- */
+.hero-header {
+    margin-top: -88px;
+    padding: 11rem 0 6rem;
+    background:
+        radial-gradient(60rem 30rem at 85% -10%, rgba(144, 188, 121, .28), transparent 60%),
+        radial-gradient(40rem 24rem at -10% 110%, rgba(144, 188, 121, .16), transparent 60%),
+        var(--kv-bg);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-header::before {
+    display: none;
+}
+
+.hero-header .kv-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--kv-green-dark);
+    background: rgba(144, 188, 121, .18);
+    border: 1px solid rgba(92, 122, 63, .25);
+    padding: .5rem 1.1rem;
+    border-radius: 999px;
+    margin-bottom: 1.6rem;
+}
+
+.hero-header h1 {
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 500;
+    line-height: 1.05;
+    margin-bottom: 1.4rem;
+}
+
+.hero-header h1 em {
+    font-style: italic;
+    color: var(--kv-green-dark);
+}
+
+.hero-header p.lead {
+    font-size: 1.12rem;
+    line-height: 1.8;
+    color: var(--kv-muted);
+    max-width: 34rem;
+}
+
+/* Arco editorial para imagen hero */
+.kv-arch {
+    position: relative;
+    border-radius: 999px 999px var(--kv-radius) var(--kv-radius);
+    overflow: hidden;
+    box-shadow: var(--kv-shadow-soft);
+    background: var(--kv-bg-soft);
+    aspect-ratio: 4 / 5;
+}
+
+.kv-arch img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.kv-arch-badge {
+    position: absolute;
+    left: 1.4rem;
+    bottom: 1.4rem;
+    background: rgba(255, 255, 255, .92);
+    backdrop-filter: blur(8px);
+    border-radius: 999px;
+    padding: .6rem 1.2rem;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--kv-ink);
+    box-shadow: 0 8px 24px rgba(28, 41, 0, .12);
+}
+
+/* ---------- Encabezados de sección ---------- */
+.kv-section {
+    padding: 6.5rem 0;
+}
+
+.kv-section-sm {
+    padding: 4.5rem 0;
+}
+
+.kv-eyebrow-section {
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+    color: var(--kv-green-dark);
+    margin-bottom: 1rem;
+}
+
+.kv-title {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 500;
+    line-height: 1.12;
+    margin-bottom: 1.2rem;
+}
+
+.kv-title em {
+    font-style: italic;
+    color: var(--kv-green-dark);
+}
+
+.kv-lead {
+    color: var(--kv-muted);
+    font-size: 1.05rem;
+    line-height: 1.8;
+    max-width: 40rem;
+}
+
+/* ---------- Tarjetas de producto ---------- */
+.kv-card {
+    background: var(--kv-white);
+    border: 1px solid var(--kv-line);
+    border-radius: var(--kv-radius);
+    overflow: hidden;
+    height: 100%;
+    transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s;
+}
+
+.kv-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--kv-shadow-soft);
+}
+
+.kv-card-media {
+    background: linear-gradient(160deg, #F6F3EA, #EFEBDD);
+    padding: 2.2rem 1.6rem;
+    text-align: center;
+}
+
+.kv-card-media img {
+    max-height: 240px;
+    width: auto;
+    object-fit: contain;
+    transition: transform .6s cubic-bezier(.22,1,.36,1);
+}
+
+.kv-card:hover .kv-card-media img {
+    transform: scale(1.05);
+}
+
+.kv-card-body {
+    padding: 1.8rem;
+}
+
+.kv-card-body h3, .kv-card-body h4 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin-bottom: .5rem;
+}
+
+.kv-card-body p {
+    color: var(--kv-muted);
+    font-size: .95rem;
+    line-height: 1.7;
+    margin-bottom: 1.2rem;
+}
+
+.kv-price {
+    font-family: var(--kv-font-display);
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--kv-ink);
+}
+
+.kv-price-note {
+    display: block;
+    font-family: var(--kv-font-body);
+    font-size: .78rem;
+    color: var(--kv-muted);
+    margin-top: .25rem;
+}
+
+.kv-tag {
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--kv-green-dark);
+    background: rgba(144, 188, 121, .16);
+    border-radius: 999px;
+    padding: .35rem .9rem;
+    margin-bottom: 1rem;
+}
+
+/* ---------- Features / beneficios ---------- */
+.kv-feature {
+    display: flex;
+    gap: 1.2rem;
+    align-items: flex-start;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid var(--kv-line);
+}
+
+.kv-feature:last-child {
+    border-bottom: none;
+}
+
+.kv-feature-icon {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(144, 188, 121, .16);
+    color: var(--kv-green-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.kv-feature h5 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: .35rem;
+}
+
+.kv-feature p {
+    color: var(--kv-muted);
+    font-size: .92rem;
+    line-height: 1.65;
+    margin: 0;
+}
+
+/* ---------- Pasos ---------- */
+.kv-step {
+    text-align: center;
+    padding: 2rem 1.5rem;
+    background: var(--kv-white);
+    border: 1px solid var(--kv-line);
+    border-radius: var(--kv-radius);
+    height: 100%;
+    transition: transform .4s cubic-bezier(.22,1,.36,1), box-shadow .4s;
+}
+
+.kv-step:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--kv-shadow-card);
+}
+
+.kv-step-num {
+    font-family: var(--kv-font-display);
+    font-style: italic;
+    font-size: 2.4rem;
+    color: var(--kv-green);
+    line-height: 1;
+    margin-bottom: 1rem;
+}
+
+.kv-step h5 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: .6rem;
+}
+
+.kv-step p {
+    color: var(--kv-muted);
+    font-size: .92rem;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* ---------- Newsletter ---------- */
+.kv-newsletter {
+    background:
+        radial-gradient(50rem 26rem at 80% 0%, rgba(144, 188, 121, .25), transparent 60%),
+        var(--kv-ink);
+    border-radius: var(--kv-radius);
+    padding: 4.5rem 2rem;
+    text-align: center;
+    color: #fff;
+}
+
+.kv-newsletter h2 {
+    color: #fff;
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    font-weight: 500;
+    margin-bottom: 1rem;
+}
+
+.kv-newsletter p {
+    color: rgba(255, 255, 255, .75);
+    max-width: 34rem;
+    margin: 0 auto 2rem;
+    line-height: 1.8;
+}
+
+.kv-newsletter .form-control {
+    border-radius: 999px;
+    border: none;
+    padding: 1rem 1.6rem;
+    font-size: 1rem;
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    backdrop-filter: blur(6px);
+}
+
+.kv-newsletter .form-control::placeholder {
+    color: rgba(255, 255, 255, .55);
+}
+
+.kv-newsletter .form-control:focus {
+    background: rgba(255, 255, 255, .18);
+    color: #fff;
+    box-shadow: 0 0 0 .2rem rgba(144, 188, 121, .35);
+}
+
+.kv-newsletter .btn {
+    border-radius: 999px;
+    padding: 1rem 2rem;
+    background: var(--kv-green);
+    border-color: var(--kv-green);
+    color: var(--kv-ink);
+    font-weight: 600;
+}
+
+.kv-newsletter .btn:hover {
+    background: #a8cf8f;
+    border-color: #a8cf8f;
+    color: var(--kv-ink);
+    transform: translateY(-2px);
+}
+
+/* ---------- Footer ---------- */
+.footer {
+    background: var(--kv-ink) !important;
+    color: rgba(255, 255, 255, .72);
+    padding-top: 5rem;
+}
+
+.footer h1, .footer h5 {
+    color: #fff;
+    font-family: var(--kv-font-display);
+}
+
+.footer .text-primary {
+    color: var(--kv-green) !important;
+}
+
+.footer .btn.btn-link {
+    color: rgba(255, 255, 255, .72);
+    font-weight: 400;
+    letter-spacing: .01em;
+}
+
+.footer .btn.btn-link:hover {
+    color: var(--kv-green);
+    letter-spacing: 0;
+}
+
+.footer .btn.btn-link::before {
+    content: "";
+    display: none;
+}
+
+.footer .copyright {
+    border-top: 1px solid rgba(255, 255, 255, .12);
+    margin-top: 3rem;
+    padding: 1.6rem 0;
+}
+
+.footer .copyright a {
+    color: rgba(255, 255, 255, .85);
+}
+
+.footer .copyright a:hover {
+    color: var(--kv-green);
+}
+
+.footer .btn-square {
+    border-color: rgba(255, 255, 255, .25);
+    color: rgba(255, 255, 255, .8);
+}
+
+.footer .btn-square:hover {
+    background: var(--kv-green);
+    border-color: var(--kv-green);
+    color: var(--kv-ink);
+}
+
+/* ---------- Hero de páginas internas ---------- */
+.hero-header.page-hero {
+    padding: 12rem 0 5rem;
+    text-align: center;
+}
+
+.hero-header.page-hero h1 {
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    font-weight: 500;
+}
+
+.hero-header.page-hero .breadcrumb-item a {
+    color: var(--kv-muted);
+}
+
+/* ---------- Tablas nutricionales ---------- */
+.how-to-use .table {
+    border-radius: var(--kv-radius-sm);
+    overflow: hidden;
+    border-color: rgba(255, 255, 255, .15);
+}
+
+.how-to-use .table thead th {
+    background: var(--kv-green-deep);
+    border-color: rgba(255, 255, 255, .15);
+    font-weight: 600;
+    letter-spacing: .04em;
+}
+
+.how-to-use .table tbody td {
+    border-color: rgba(255, 255, 255, .1);
+}
+
+.how-to-use {
+    background:
+        radial-gradient(50rem 24rem at 15% 0%, rgba(144, 188, 121, .18), transparent 60%),
+        var(--kv-ink);
+}
+
+/* ---------- Utilidades ---------- */
+.kv-img-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #F6F3EA, #EAE5D6);
+    color: var(--kv-muted);
+    font-size: .85rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    border-radius: var(--kv-radius-sm);
+    min-height: 220px;
+}
+
+.kv-divider {
+    width: 64px;
+    height: 3px;
+    background: var(--kv-green);
+    border-radius: 3px;
+    margin: 1.4rem auto;
+}
+
+.kv-trust-item {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    font-size: .9rem;
+    color: var(--kv-muted);
+    font-weight: 500;
+}
+
+.kv-trust-item i {
+    color: var(--kv-green-dark);
+    font-size: 1.05rem;
+}
+
+/* Animaciones suaves extra */
+@keyframes kvFadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.kv-animate {
+    animation: kvFadeUp .9s cubic-bezier(.22,1,.36,1) both;
+}
+
+.kv-animate-delay-1 { animation-delay: .12s; }
+.kv-animate-delay-2 { animation-delay: .24s; }
+.kv-animate-delay-3 { animation-delay: .36s; }
+
+@media (prefers-reduced-motion: reduce) {
+    .kv-animate { animation: none; }
+    .kv-card, .kv-card-media img, .btn { transition: none; }
+}

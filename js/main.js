@@ -10,22 +10,42 @@
         }, 1);
     };
     spinner();
-    
-    
+
+
     // Initiate the wowjs
-    new WOW().init();
+    if (typeof WOW !== 'undefined') {
+        new WOW().init();
+    }
 
 
-    // Sticky Navbar
+    // Sticky Navbar (estilo premium: blur + sombra)
     $(window).scroll(function () {
-        if ($(this).scrollTop() > 300) {
-            $('.sticky-top').addClass('bg-primary shadow-sm').css('top', '0px');
+        if ($(this).scrollTop() > 40) {
+            $('.sticky-top').addClass('scrolled');
         } else {
-            $('.sticky-top').removeClass('bg-primary shadow-sm').css('top', '-150px');
+            $('.sticky-top').removeClass('scrolled');
         }
     });
-    
-    
+    $(window).trigger('scroll');
+
+
+    // Fallback de imágenes: si el archivo de Drive aún no existe en img/drive/,
+    // se usa automáticamente la imagen local indicada en data-fallback.
+    function applyImageFallback(img) {
+        var fallback = img.getAttribute('data-fallback');
+        if (fallback && img.getAttribute('src') !== fallback) {
+            img.setAttribute('src', fallback);
+            img.removeAttribute('data-fallback');
+        }
+    }
+    document.querySelectorAll('img[data-fallback]').forEach(function (img) {
+        img.addEventListener('error', function () { applyImageFallback(img); });
+        if (img.complete && img.naturalWidth === 0) {
+            applyImageFallback(img);
+        }
+    });
+
+
     // Back to top button
     $(window).scroll(function () {
         if ($(this).scrollTop() > 100) {
@@ -41,7 +61,7 @@
 
 
     // Countdown Timer
-    function countDownTimer() {	
+    function countDownTimer() {
         var endTime = new Date("31 December 2026 10:00:00 GMT+00:00");
         endTime = (Date.parse(endTime) / 1000);
 
@@ -81,15 +101,16 @@
 
 
     // Testimonials carousel
-    $('.testimonial-carousel').owlCarousel({
-        autoplay: true,
-        smartSpeed: 1000,
-        loop: true,
-        nav: false,
-        dots: true,
-        items: 1,
-        dotsData: true,
-    });
-    
-})(jQuery);
+    if ($('.testimonial-carousel').length) {
+        $('.testimonial-carousel').owlCarousel({
+            autoplay: true,
+            smartSpeed: 1000,
+            loop: true,
+            nav: false,
+            dots: true,
+            items: 1,
+            dotsData: true,
+        });
+    }
 
+})(jQuery);
